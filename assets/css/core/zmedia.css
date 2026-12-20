@@ -40,6 +40,11 @@
         flex: 1;
     }
 
+    .menu > li > .submenu-toggle--labelled {
+        flex: 1;
+        justify-content: space-between;
+    }
+
     .header-nav .section-submenu {
         position: static;
         width: 100%;
