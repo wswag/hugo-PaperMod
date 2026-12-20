@@ -1,0 +1,29 @@
+{{- define "main" }}
+{{- $versions := (where .RegularPages "Draft" false).ByDate.Reverse }}
+{{- if not $versions }}
+  {{- errorf "No version found for %s" .File.Path }}
+{{- end }}
+{{- $latest := index $versions 0 }}
+{{- $archive := .GetPage "archive" }}
+{{- if not $archive }}
+  {{- errorf "Archive section missing for %s" .File.Path }}
+{{- end }}
+{{- with .Params.currentVersion }}
+  {{- $current := $.GetPage (printf "%v" .) }}
+  {{- if or (not $current) $current.Draft }}
+    {{- errorf "Current version %v not found for %s"  . $.File.Path }}
+  {{- end }}
+  {{- $latest = $current }}
+{{- end }}
+<article class="post-single">
+  <header class="post-header">
+    {{ partial "breadcrumbs.html" . }}
+    <h1 class="post-title">{{ .Title }}</h1>
+    <p class="post-meta">{{ i18n "legal_version_date" | default "As of" }}: {{ $latest.Date.Format "02.01.2006" }}</p>
+  </header>
+  <div class="post-content md-content">
+    {{ $latest.Content }}
+  </div>
+  <div class="post-content md-content legal-archive-link"><a href="{{ $archive.RelPermalink }}">{{ i18n "legal_archive_link" | default "View version archive" }}</a></div>
+</article>
+{{- end }}

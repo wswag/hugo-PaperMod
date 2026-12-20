@@ -31,3 +31,8 @@
 
 - id: code_copied
   translation: "copied!"
+
+- id: legal_archive_link
+  translation: View version archive
+- id: legal_version_date
+  translation: As of

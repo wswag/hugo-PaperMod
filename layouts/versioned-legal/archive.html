@@ -1,0 +1,28 @@
+{{- define "main" }}
+{{- $versions := (where .Parent.RegularPages "Draft" false).ByDate.Reverse }}
+<header class="page-header">
+  {{ partial "breadcrumbs.html" . }}
+  <h1>{{ .Title }}</h1>
+  {{ with .Content }}<div class="post-content md-content">{{ . }}</div>{{ end }}
+</header>
+
+{{- range $versions.GroupByDate "2006" }}
+<div class="archive-year">
+  <h2 class="archive-year-header" id="{{ .Key }}">{{ .Key }}<sup class="archive-count">&nbsp;{{ len .Pages }}</sup></h2>
+  {{- range .Pages.GroupByDate "January" }}
+  <div class="archive-month">
+    <h3 class="archive-month-header">{{ .Key }}<sup class="archive-count">&nbsp;{{ len .Pages }}</sup></h3>
+    <div class="archive-posts">
+      {{- range .Pages }}
+      <div class="archive-entry">
+        <h3 class="archive-entry-title">{{ .Title }}</h3>
+        <div class="archive-meta">{{ .Date.Format "02.01.2006" }}</div>
+        <a class="entry-link" aria-label="{{ .Title }}" href="{{ .RelPermalink }}"></a>
+      </div>
+      {{- end }}
+    </div>
+  </div>
+  {{- end }}
+</div>
+{{- end }}
+{{- end }}
