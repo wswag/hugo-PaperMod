@@ -1,0 +1,17 @@
+{{ define "main" }}
+  <div class="landing-page">
+  {{ if site.Params.profileMode.enabled }}
+    <div class="landing-hero">
+      {{ partial "index_profile.html" . }}
+    </div>
+  {{ end }}
+  {{ with .Site.GetPage "/landing" }}
+    {{ range .RegularPages.ByWeight }}
+      <section id="{{ .File.TranslationBaseName | anchorize }}" class="post-content md-content my-4">
+        {{ if ne .Params.show_title false }}<h2>{{ .Title }}</h2>{{ end }}
+        {{ .Content }}
+      </section>
+    {{ end }}
+  {{ end }}
+  </div>
+{{ end }}
