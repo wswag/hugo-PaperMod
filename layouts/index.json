@@ -18,11 +18,13 @@
 {{- $sections := where site.Pages "Kind" "section" -}}
 {{- $legal := where (where $sections "Type" "legal") "Layout" "simple" -}}
 {{- $versioned := where (where $sections "Type" "versioned-legal") "Layout" "document" -}}
-{{- range union site.RegularPages (union $legal $versioned) -}}
-    {{- if and (not .Params.searchHidden) .RelPermalink (ne .Layout `archives`) (ne .Layout `search`) }}
+{{- $archives := where (where $sections "Type" "versioned-legal") "Layout" "archive" -}}
+{{- range union site.RegularPages (union $legal (union $versioned $archives)) -}}
+    {{- $isVersion := and .IsPage .Parent (eq .Parent.Type "versioned-legal") (eq .Parent.Layout "document") -}}
+    {{- if and (not $isVersion) (not .Params.searchHidden) .RelPermalink (ne .Layout `archives`) (ne .Layout `search`) }}
     {{- $page := . -}}
     {{- $contentPage := . -}}
-    {{- if and .IsSection (eq .Type "versioned-legal") }}
+    {{- if and .IsSection (eq .Type "versioned-legal") (eq .Layout "document") }}
         {{- $contentPage = partial "versioned-legal/current.html" . -}}
     {{- end -}}
     {{- $entry := dict "title" .Title "permalink" .RelPermalink -}}

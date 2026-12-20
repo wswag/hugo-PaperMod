@@ -187,7 +187,7 @@ const debounce = (fn, delay) => {
 
 const loadIndex = async () => {
     try {
-        const response = await fetch('../index.json');
+        const response = await fetch(params.indexURL);
         if (!response.ok) throw new Error(`Search index load failed: ${response.status}`);
 
         const data = await response.json();

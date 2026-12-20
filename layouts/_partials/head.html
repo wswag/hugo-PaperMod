@@ -34,8 +34,9 @@
 
 {{- /* Search */}}
 {{- if (eq .Layout `search`) -}}
-<link crossorigin="anonymous" rel="preload" as="fetch" href="../index.json">
-{{- $fastsearch := resources.Get "js/fastsearch.js" | js.Build (dict "params" (dict "search" site.Params.search "fuseOpts" site.Params.fuseOpts)) | resources.Minify }}
+{{- $index := site.Home.OutputFormats.Get "json" }}
+{{- with $index }}<link crossorigin="anonymous" rel="preload" as="fetch" href="{{ .RelPermalink }}">{{ end }}
+{{- $fastsearch := resources.Get "js/fastsearch.js" | js.Build (dict "params" (dict "search" site.Params.search "fuseOpts" site.Params.fuseOpts "indexURL" $index.RelPermalink)) | resources.Minify }}
 {{- $license_js := resources.Get "js/license.js" }}
 {{- if not site.Params.assets.disableFingerprinting }}
 {{- $search := (slice $license_js $fastsearch ) | resources.Concat "assets/js/search.js" | fingerprint }}
