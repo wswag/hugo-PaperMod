@@ -1,0 +1,13 @@
+{{- $versions := (where .RegularPages "Draft" false).ByDate.Reverse -}}
+{{- if not $versions -}}
+  {{- errorf "No version found for %s" .File.Path -}}
+{{- end -}}
+{{- $current := index $versions 0 -}}
+{{- with .Params.currentVersion -}}
+  {{- $selected := $.GetPage (printf "%v" .) -}}
+  {{- if or (not $selected) $selected.Draft -}}
+    {{- errorf "Current version %v not found for %s" . $.File.Path -}}
+  {{- end -}}
+  {{- $current = $selected -}}
+{{- end -}}
+{{- return $current -}}

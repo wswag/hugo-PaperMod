@@ -1,19 +1,8 @@
 {{- define "main" }}
-{{- $versions := (where .RegularPages "Draft" false).ByDate.Reverse }}
-{{- if not $versions }}
-  {{- errorf "No version found for %s" .File.Path }}
-{{- end }}
-{{- $latest := index $versions 0 }}
+{{- $latest := partial "versioned-legal/current.html" . }}
 {{- $archive := .GetPage "archive" }}
 {{- if not $archive }}
   {{- errorf "Archive section missing for %s" .File.Path }}
-{{- end }}
-{{- with .Params.currentVersion }}
-  {{- $current := $.GetPage (printf "%v" .) }}
-  {{- if or (not $current) $current.Draft }}
-    {{- errorf "Current version %v not found for %s"  . $.File.Path }}
-  {{- end }}
-  {{- $latest = $current }}
 {{- end }}
 <article class="post-single">
   <header class="post-header">

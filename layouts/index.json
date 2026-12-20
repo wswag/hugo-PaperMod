@@ -15,19 +15,26 @@
 {{- end -}}
 
 {{- $index := slice -}}
-{{- range site.RegularPages -}}
-    {{- if and (not .Params.searchHidden) (ne .Layout `archives`) (ne .Layout `search`) }}
+{{- $sections := where site.Pages "Kind" "section" -}}
+{{- $legal := where (where $sections "Type" "legal") "Layout" "simple" -}}
+{{- $versioned := where (where $sections "Type" "versioned-legal") "Layout" "document" -}}
+{{- range union site.RegularPages (union $legal $versioned) -}}
+    {{- if and (not .Params.searchHidden) .RelPermalink (ne .Layout `archives`) (ne .Layout `search`) }}
     {{- $page := . -}}
+    {{- $contentPage := . -}}
+    {{- if and .IsSection (eq .Type "versioned-legal") }}
+        {{- $contentPage = partial "versioned-legal/current.html" . -}}
+    {{- end -}}
     {{- $entry := dict "title" .Title "permalink" .RelPermalink -}}
     {{- range $fields -}}
         {{- $f := lower . -}}
         {{- if in (slice "title" "permalink") $f }}{{ continue }}{{ end -}}
         {{- $v := "" -}}
         {{- if eq $f "content" -}}
-            {{- $v = $page.Plain | htmlUnescape -}}
+            {{- $v = $contentPage.Plain | htmlUnescape -}}
             {{- if gt $maxContent 0 }}{{ $v = substr $v 0 $maxContent }}{{ end -}}
         {{- else if eq $f "summary" -}}
-            {{- $v = $page.Summary | plainify | htmlUnescape -}}
+            {{- $v = $contentPage.Summary | plainify | htmlUnescape -}}
         {{- else if eq $f "description" -}}
             {{- $v = $page.Description -}}
         {{- else -}}
