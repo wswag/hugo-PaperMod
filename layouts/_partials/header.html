@@ -82,11 +82,20 @@
             {{- end }}
         </div>
         {{- $page_url:= .Permalink | absLangURL }}
+        {{- if site.Params.headerMenu.enabled }}
+        <button type="button" class="menu-toggle" aria-label="{{ if eq site.Language.Lang "de" }}Menü{{ else }}Menu{{ end }}" aria-controls="menu" aria-expanded="false" hidden><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+        {{- end }}
         <ul id="menu" class="menu">
             {{- range site.Menus.main }}
+            {{- $entryName := .Name }}
             {{- $menu_item_url := (cond (strings.HasSuffix .URL "/") .URL (printf "%s/" .URL) ) | absLangURL }}
             {{- $is_search := eq (site.GetPage .KeyName).Layout `search` }}
+            {{- $section := or .Page (site.GetPage .URL) }}
+            {{- $children := slice }}
+            {{- if and site.Params.headerMenu.enabled .Params.showPages $section $section.IsSection }}{{ $children = $section.Pages.ByWeight }}{{ end }}
+            {{- $linkable := or (not $section) $section.RelPermalink }}
             <li{{ with .Params.class }} class="{{ . }}"{{ end }}>
+                {{- if $linkable }}
                 <a href="{{ .URL | absLangURL }}" title="{{ .Title | default .Name }} {{- cond $is_search (" (Alt + /)" | safeHTMLAttr) ("" | safeHTMLAttr ) }}"
                 {{- cond $is_search (" accesskey=/" | safeHTMLAttr) ("" | safeHTMLAttr ) }}>
                     <span {{- if eq $menu_item_url $page_url }} class="active" {{- end }}>
@@ -103,8 +112,18 @@
                     </svg>
                     {{- end }}
                 </a>
+                {{- else if not $children }}
+                <span>{{ .Name }}</span>
+                {{- end }}
+                {{- with $children }}
+                  {{- partial "menu-children.html" (dict "pages" . "title" $entryName "label" (cond $linkable "" $entryName) "id" (printf "menu-%s" (md5 $section.Path))) }}
+                {{- end }}
             </li>
             {{- end }}
         </ul>
     </nav>
 </header>
+
+{{- if site.Params.headerMenu.enabled }}
+{{- with resources.Get "js/header-menu.js" }}<script type="module" src="{{ .RelPermalink }}"></script>{{ end }}
+{{- end }}
