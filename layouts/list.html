@@ -45,7 +45,11 @@
 {{- $pages = where $pages "Params.hiddenInHomeList" "!=" "true"  }}
 {{- end }}
 
-{{- $paginator := .Paginate $pages }}
+{{- $paginationEnabled := true }}
+{{- if eq (default true .Params.list.pagination) false }}
+  {{- $paginationEnabled = false }}
+{{- end }}
+{{- $paginator := cond $paginationEnabled (.Paginate $pages) (dict "Pages" $pages "PageNumber" 1 "TotalPages" 1 "HasPrev" false "HasNext" false) }}
 
 {{- if and .IsHome site.Params.homeInfoParams (eq $paginator.PageNumber 1) }}
 {{- partial "home_info.html" . }}
@@ -53,6 +57,10 @@
 
 {{- $term := .Data.Term }}
 {{- range $index, $page := $paginator.Pages }}
+
+{{- $list := $.Params.list | default dict }}
+{{- $coverPosition := $list.coverPosition | default "top" }}
+{{- $listCover := $list.cover | default dict }}
 
 {{- $class := "post-entry" }}
 
@@ -63,9 +71,14 @@
 {{- $class = "post-entry tag-entry" }}
 {{- end }}
 
-<article class="{{ $class }}">
-  {{- $isHidden := (.Param "cover.hiddenInList") | default (.Param "cover.hidden") | default false }}
-  {{- partial "cover.html" (dict "cxt" . "IsSingle" false "isHidden" $isHidden "isFirst" (eq $index 0)) }}
+<article class="{{ $class }}{{ if eq $coverPosition "left" }} list-entry--cover-left{{ end }}">
+  {{- if and (ne $coverPosition "none") (eq $coverPosition "left") }}
+    {{- partial "list-cover.html" (dict "page" . "cover" $listCover) }}
+  {{- end }}
+  {{- if eq $coverPosition "left" }}<div class="list-entry__body">{{ end }}
+  {{- if and (ne $coverPosition "none") (eq $coverPosition "top") }}
+    {{- partial "list-cover.html" (dict "page" . "cover" $listCover) }}
+  {{- end }}
   <header class="entry-header">
     <h2 class="entry-hint-parent">
       {{- .Title }}
@@ -89,15 +102,16 @@
     {{- partial "post_meta.html" . -}}
   </footer>
   {{- end }}
-  <a class="entry-link" aria-label="post link to {{ .Title | plainify }}" href="{{ .Permalink }}"></a>
+  {{- if eq $coverPosition "left" }}</div>{{ end }}
+  <a class="entry-link" aria-label="post link to {{ .Title | plainify }}" href="{{ .RelPermalink }}"></a>
 </article>
 {{- end }}
 
-{{- if gt $paginator.TotalPages 1 }}
+{{- if and $paginationEnabled (gt $paginator.TotalPages 1) }}
 <footer class="page-footer">
   <nav class="pagination">
     {{- if $paginator.HasPrev }}
-    <a class="prev" href="{{ $paginator.Prev.URL | absURL }}">
+    <a class="prev" href="{{ $paginator.Prev.URL }}">
       «&nbsp;{{ i18n "prev_page" }}&nbsp;
       {{- if (.Param "ShowPageNums") }}
       {{- sub $paginator.PageNumber 1 }}/{{ $paginator.TotalPages }}
@@ -105,7 +119,7 @@
     </a>
     {{- end }}
     {{- if $paginator.HasNext }}
-    <a class="next" href="{{ $paginator.Next.URL | absURL }}">
+    <a class="next" href="{{ $paginator.Next.URL }}">
       {{- i18n "next_page" }}&nbsp;
       {{- if (.Param "ShowPageNums") }}
       {{- add 1 $paginator.PageNumber }}/{{ $paginator.TotalPages }}
