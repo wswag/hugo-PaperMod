@@ -1,14 +1,15 @@
-{{- $pages := partialCached "templates/_funcs/main-section-pages.html" . site.Language.Lang }}
-{{- if and (gt (len $pages) 1) (in $pages . ) }}
+{{- $previous := .NextInSection -}}
+{{- $next := .PrevInSection -}}
+{{- if or $previous $next }}
 <nav class="paginav">
-  {{- with $pages.Next . }}
-  <a class="prev" href="{{ .Permalink }}">
+  {{- with $previous }}
+  <a class="prev" href="{{ .RelPermalink }}">
     <span class="title">« {{ i18n "prev_page" }}</span>
     <span>{{- .Name -}}</span>
   </a>
   {{- end }}
-  {{- with $pages.Prev . }}
-  <a class="next" href="{{ .Permalink }}">
+  {{- with $next }}
+  <a class="next" href="{{ .RelPermalink }}">
     <span class="title">{{ i18n "next_page" }} »</span>
     <span>{{- .Name -}}</span>
   </a>
