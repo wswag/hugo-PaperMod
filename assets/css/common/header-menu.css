@@ -1,0 +1,80 @@
+/* Menu positioning and responsive behavior; colors can be overridden by the site. */
+.menu-toggle {
+    display: none;
+}
+
+.menu:has(.submenu-toggle) {
+    overflow: visible;
+}
+
+.menu > li:has(.submenu-toggle),
+.section-submenu li:has(> .submenu-toggle) {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.submenu-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+
+.submenu-toggle[hidden],
+.menu-toggle[hidden],
+.section-submenu[hidden] {
+    display: none;
+}
+
+.submenu-toggle[aria-expanded="true"] svg {
+    transform: rotate(180deg);
+}
+
+.section-submenu {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    width: 20rem;
+    max-width: min(22rem, 90vw);
+    line-height: 1.4;
+    white-space: normal;
+    list-style: none;
+    background: var(--theme);
+    border: 1px solid var(--border);
+}
+
+.section-submenu li > .section-submenu {
+    top: 0;
+    left: 100%;
+}
+
+.section-submenu.submenu-align-left {
+    right: 0;
+    left: auto;
+}
+
+.section-submenu li > .section-submenu.submenu-align-left {
+    right: 100%;
+    left: auto;
+}
+
+.section-submenu li > a {
+    flex: 1;
+}
+
+.header-nav .section-submenu a {
+    display: flex;
+    align-items: center;
+}
+
+.submenu-icon {
+    flex-shrink: 0;
+}
+
+.submenu-icon svg {
+    display: block;
+    width: 1.25rem;
+    height: 1.25rem;
+}
+

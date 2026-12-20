@@ -7,7 +7,6 @@ if (menu && menuButton && menu.children.length) {
 }
 
 function initializeMenu(menu, nav, menuButton) {
-  const mobile = window.matchMedia("(max-width: 767px)");
   const toggles = [...menu.querySelectorAll(".submenu-toggle")];
 
   function submenu(button) {
@@ -40,7 +39,7 @@ function initializeMenu(menu, nav, menuButton) {
   function positionSubmenu(list) {
     list.classList.remove("submenu-align-left");
     list.style.transform = "";
-    if (mobile.matches) return;
+    if (getComputedStyle(menuButton).display !== "none") return;
 
     const margin = 8;
     if (list.getBoundingClientRect().right > document.documentElement.clientWidth - margin) {
@@ -115,6 +114,5 @@ function initializeMenu(menu, nav, menuButton) {
     if (event.target.closest("a")) closeMenu();
   });
 
-  mobile.addEventListener("change", closeMenu);
-  window.addEventListener("resize", closeAll);
+  window.addEventListener("resize", closeMenu);
 }
