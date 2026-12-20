@@ -89,7 +89,8 @@
     column-gap: var(--gap);
 }
 
-.menu a {
+.menu a,
+.menu > li > .submenu-toggle--labelled {
     font-size: 16px;
 }
 

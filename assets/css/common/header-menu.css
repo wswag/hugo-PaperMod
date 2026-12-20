@@ -21,6 +21,10 @@
     cursor: pointer;
 }
 
+.submenu-toggle--labelled {
+    gap: 0.5rem;
+}
+
 .submenu-toggle[hidden],
 .menu-toggle[hidden],
 .section-submenu[hidden] {
