@@ -8,6 +8,7 @@ if (menu && menuButton && menu.children.length) {
 
 function initializeMenu(menu, nav, menuButton) {
   const toggles = [...menu.querySelectorAll(".submenu-toggle")];
+  const logo = nav.querySelector(".logo");
 
   function submenu(button) {
     return document.getElementById(button.getAttribute("aria-controls"));
@@ -78,6 +79,56 @@ function initializeMenu(menu, nav, menuButton) {
   menuButton.hidden = false;
   nav.classList.add("menu-ready");
 
+  // Measure an uncollapsed copy so that the open menu never affects the
+  // threshold. The copy has no IDs and cannot be reached by assistive tech.
+  function updateLayout() {
+    if (!logo) return;
+    const sample = nav.cloneNode(false);
+    sample.className = "header-nav menu-ready menu-measure";
+    sample.removeAttribute("id");
+    sample.setAttribute("aria-hidden", "true");
+    sample.inert = true;
+    sample.append(logo.cloneNode(true), menu.cloneNode(true));
+    sample.querySelectorAll("[id]").forEach((element) => element.removeAttribute("id"));
+    nav.parentElement.append(sample);
+
+    const styles = getComputedStyle(nav);
+    const available = nav.clientWidth - parseFloat(styles.paddingLeft) - parseFloat(styles.paddingRight);
+    const gap = parseFloat(styles.columnGap) || 0;
+    const required = sample.querySelector(".logo").getBoundingClientRect().width
+      + sample.querySelector(".menu").getBoundingClientRect().width + gap;
+    sample.remove();
+
+    const collapsed = nav.classList.contains("menu-collapsed");
+    // Require a little spare room before expanding to avoid boundary flicker.
+    const shouldCollapse = required + (collapsed ? 16 : 0) > available;
+    if (collapsed === shouldCollapse) return;
+
+    const focusWasInMenu = menu.contains(document.activeElement);
+    const focusWasOnButton = document.activeElement === menuButton;
+    closeMenu();
+    nav.classList.toggle("menu-collapsed", shouldCollapse);
+    if (shouldCollapse && focusWasInMenu) menuButton.focus();
+    if (!shouldCollapse && focusWasOnButton) menu.querySelector("a, button:not([hidden])")?.focus();
+  }
+
+  let layoutFrame;
+  function scheduleLayout() {
+    cancelAnimationFrame(layoutFrame);
+    layoutFrame = requestAnimationFrame(updateLayout);
+  }
+
+  if ("ResizeObserver" in window) {
+    const observer = new ResizeObserver(scheduleLayout);
+    observer.observe(nav);
+    if (logo) observer.observe(logo);
+  }
+  new MutationObserver(scheduleLayout).observe(menu, { childList: true, characterData: true, subtree: true });
+  nav.addEventListener("load", scheduleLayout, true);
+  document.fonts?.ready.then(scheduleLayout);
+  window.addEventListener("resize", scheduleLayout);
+  updateLayout();
+
   menuButton.addEventListener("click", () => {
     const open = menu.classList.toggle("menu-open");
     menuButton.setAttribute("aria-expanded", String(open));
@@ -114,5 +165,4 @@ function initializeMenu(menu, nav, menuButton) {
     if (event.target.closest("a")) closeMenu();
   });
 
-  window.addEventListener("resize", closeMenu);
 }

@@ -3,6 +3,85 @@
     display: none;
 }
 
+/* Before enhancement, keep all navigation links in the document flow. */
+.header-nav:not(.menu-ready) .menu {
+    flex-wrap: wrap;
+    white-space: normal;
+}
+
+.header-nav:not(.menu-ready) .section-submenu {
+    position: static;
+    max-width: 100%;
+}
+
+/* A separate, invisible desktop layout gives the menu its intrinsic width
+   even while the actual menu is collapsed or open. */
+.header-nav.menu-measure {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: max-content;
+    max-width: none;
+    visibility: hidden;
+    pointer-events: none;
+    flex-wrap: nowrap;
+}
+
+.header-nav.menu-measure .menu {
+    overflow: visible;
+}
+
+.header-nav.menu-collapsed {
+    position: relative;
+    flex-wrap: nowrap;
+    align-items: center;
+}
+
+.menu-collapsed .menu-toggle:not([hidden]) {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    cursor: pointer;
+}
+
+.header-nav.menu-collapsed .menu {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    left: 0;
+    flex-direction: column;
+    max-height: calc(100dvh - var(--header-height));
+    overflow-y: auto;
+    line-height: 1.5;
+    white-space: normal;
+    background: var(--theme);
+}
+
+.header-nav.menu-collapsed .menu:not(.menu-open) {
+    display: none;
+}
+
+.menu-collapsed .menu > li:has(.submenu-toggle),
+.menu-collapsed .section-submenu li:has(> .submenu-toggle) {
+    flex-wrap: wrap;
+}
+
+.menu-collapsed .menu > li:has(.submenu-toggle) > a {
+    flex: 1;
+}
+
+.menu-collapsed .menu > li > .submenu-toggle--labelled {
+    flex: 1;
+    justify-content: space-between;
+}
+
+.header-nav.menu-collapsed .section-submenu {
+    position: static;
+    width: 100%;
+    max-width: none;
+}
+
 .menu:has(.submenu-toggle) {
     overflow: visible;
 }

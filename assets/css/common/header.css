@@ -38,6 +38,31 @@
     border-radius: 6px;
 }
 
+/* Move the complete link, including its focus outline, without changing the
+   navigation height. The site controls the offset with label.overflow (px). */
+.logo a.label-overflow {
+    position: relative;
+    z-index: 1;
+    transform: translateY(var(--label-overflow));
+}
+
+@media (max-width: 600px) {
+    .logo a.label-overflow img {
+        max-width: 42vw;
+        height: auto;
+        max-height: var(--header-height);
+    }
+}
+
+.label-icon-dark,
+[data-theme="dark"] .label-icon-light {
+    display: none;
+}
+
+[data-theme="dark"] .label-icon-dark {
+    display: block;
+}
+
 .theme-toggle {
     padding: 0 0.4rem;
 }

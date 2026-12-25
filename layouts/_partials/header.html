@@ -3,9 +3,10 @@
         <div class="logo">
             {{- $label_text := (site.Params.label.text | default site.Title) }}
             {{- if site.Title }}
-            <a href="{{ "" | absLangURL }}" accesskey="h" title="{{ $label_text }} (Alt + H)">
+            <a{{ with site.Params.label.overflow }} class="label-overflow" style="--label-overflow: {{ int . }}px"{{ end }} href="{{ site.Home.RelPermalink }}" accesskey="h" title="{{ $label_text }} (Alt + H)">
                 {{- if site.Params.label.icon }}
                 {{- $img := resources.Get site.Params.label.icon }}
+                {{- $iconAlt := cond site.Params.label.iconOnly $label_text "" }}
                 {{- if $img }}
                     {{- $processableFormats := (slice "jpg" "jpeg" "png" "tif" "bmp" "gif" "webp") -}}
                     {{- $prod := (hugo.IsProduction | or (eq site.Params.env "production")) }}
@@ -16,16 +17,21 @@
                             {{- $img = $img.Resize "x30" }}
                         {{- end }}
                     {{- end }}
-                    <img src="{{ $img.Permalink }}" alt=""
+                    <img{{ if site.Params.label.iconDark }} class="label-icon-light"{{ end }} src="{{ $img.RelPermalink }}" alt="{{ $iconAlt }}"
                         height="{{- site.Params.label.iconHeight | default "30" -}}">
                 {{- else }}
-                <img src="{{- site.Params.label.icon | absURL -}}" alt=""
+                <img{{ if site.Params.label.iconDark }} class="label-icon-light"{{ end }} src="{{- site.Params.label.icon | relURL -}}" alt="{{ $iconAlt }}"
+                    height="{{- site.Params.label.iconHeight | default "30" -}}">
+                {{- end -}}
+                {{- with site.Params.label.iconDark }}
+                {{- $darkImg := resources.Get . }}
+                <img class="label-icon-dark" src="{{ if $darkImg }}{{ $darkImg.RelPermalink }}{{ else }}{{ . | relURL }}{{ end }}" alt="{{ $iconAlt }}"
                     height="{{- site.Params.label.iconHeight | default "30" -}}">
                 {{- end -}}
                 {{- else if hasPrefix site.Params.label.iconSVG "<svg" }}
                     {{ site.Params.label.iconSVG | safeHTML }}
                 {{- end -}}
-                {{- $label_text -}}
+                {{- if not (and site.Params.label.icon site.Params.label.iconOnly) }}{{ $label_text }}{{ end -}}
             </a>
             {{- end }}
 
@@ -64,7 +70,7 @@
                         {{- range . -}}
                         {{- if ne $lang .Lang }}
                         <li>
-                            <a href="{{- .Permalink -}}" title="{{ .Language.Params.languageAltTitle | default (.Language.Label | emojify) | default (.Lang | title) }}"
+                            <a href="{{- .RelPermalink -}}" title="{{ .Language.Params.languageAltTitle | default (.Language.Label | emojify) | default (.Lang | title) }}"
                                 aria-label="{{ .Language.Label | default (.Lang | title) }}">
                                 {{- if (and site.Params.displayFullLangName (.Language.Label)) }}
                                 {{- .Language.Label | emojify -}}
@@ -81,14 +87,14 @@
             </div>
             {{- end }}
         </div>
-        {{- $page_url:= .Permalink | absLangURL }}
+        {{- $page_url:= .RelPermalink }}
         {{- if site.Params.headerMenu.enabled }}
         <button type="button" class="menu-toggle" aria-label="{{ if eq site.Language.Lang "de" }}Menü{{ else }}Menu{{ end }}" aria-controls="menu" aria-expanded="false" hidden><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
         {{- end }}
         <ul id="menu" class="menu">
             {{- range site.Menus.main }}
             {{- $entryName := .Name }}
-            {{- $menu_item_url := (cond (strings.HasSuffix .URL "/") .URL (printf "%s/" .URL) ) | absLangURL }}
+            {{- $menu_item_url := (cond (strings.HasSuffix .URL "/") .URL (printf "%s/" .URL) ) | relLangURL }}
             {{- $is_search := eq (site.GetPage .KeyName).Layout `search` }}
             {{- $section := or .Page (site.GetPage .URL) }}
             {{- $children := slice }}
@@ -96,7 +102,7 @@
             {{- $linkable := or (not $section) $section.RelPermalink }}
             <li{{ with .Params.class }} class="{{ . }}"{{ end }}>
                 {{- if $linkable }}
-                <a href="{{ .URL | absLangURL }}" title="{{ .Title | default .Name }} {{- cond $is_search (" (Alt + /)" | safeHTMLAttr) ("" | safeHTMLAttr ) }}"
+                <a href="{{ .URL | relLangURL }}" title="{{ .Title | default .Name }} {{- cond $is_search (" (Alt + /)" | safeHTMLAttr) ("" | safeHTMLAttr ) }}"
                 {{- cond $is_search (" accesskey=/" | safeHTMLAttr) ("" | safeHTMLAttr ) }}>
                     <span {{- if eq $menu_item_url $page_url }} class="active" {{- end }}>
                         {{- .Pre }}
