@@ -7,11 +7,14 @@
   {{ end }}
   {{ with .Site.GetPage "/landing" }}
     {{ range .RegularPages.ByWeight }}
-      <section id="{{ .File.TranslationBaseName | anchorize }}" class="post-content md-content my-4">
-        {{ if ne .Params.show_title false }}<h2>{{ .Title }}</h2>{{ end }}
+      <section id="{{ .File.TranslationBaseName | anchorize }}" class="post-content md-content my-4 landing-reveal">
+        {{ if ne .Params.show_title false }}<hr><h2 class="text-center">{{ .Title }}</h2>{{ end }}
         {{ .Content }}
       </section>
     {{ end }}
   {{ end }}
   </div>
+  {{- with resources.Get "js/landing-reveal.js" | minify | fingerprint }}
+  <script defer src="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}" crossorigin="anonymous"></script>
+  {{- end }}
 {{ end }}
