@@ -213,3 +213,26 @@ details li ul {
 h1>a>svg {
     display: inline;
 }
+
+/* A compact cover lets the opening text flow alongside the image. */
+.post-content--inline-cover {
+    display: flow-root;
+}
+
+.post-inline-cover {
+    float: left;
+    width: 7rem;
+    max-width: 40%;
+    margin: 0 1rem 1rem 0;
+}
+
+.post-content--inline-cover h2 {
+    clear: left;
+}
+
+@media (min-width: 640px) {
+    .post-inline-cover {
+        width: 10rem;
+        margin-right: 1.5rem;
+    }
+}

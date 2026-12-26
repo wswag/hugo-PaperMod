@@ -29,13 +29,21 @@
     {{- end }}
   </header>
   {{- $isHidden := (.Param "cover.hiddenInSingle") | default (.Param "cover.hidden") | default false }}
+  {{- $coverInline := and (.Params.cover.inline | default false) .Content .Params.cover.image (not $isHidden) }}
+  {{- if not $coverInline }}
   {{- partial "cover.html" (dict "cxt" . "IsSingle" true "isHidden" $isHidden) }}
+  {{- end }}
   {{- if (.Param "ShowToc") }}
   {{- partial "toc.html" . }}
   {{- end }}
 
   {{- if .Content }}
-  <div class="post-content md-content">
+  <div class="post-content md-content{{ if $coverInline }} post-content--inline-cover{{ end }}">
+    {{- if $coverInline }}
+    <div class="post-inline-cover">
+      {{- partial "cover.html" (dict "cxt" . "IsSingle" true "isHidden" $isHidden) }}
+    </div>
+    {{- end }}
     {{- if not (.Param "disableAnchoredHeadings") }}
     {{- partial "anchored_headings.html" .Content -}}
     {{- else }}{{ .Content }}{{ end }}
