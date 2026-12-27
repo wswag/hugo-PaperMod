@@ -5,6 +5,9 @@
   <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
 </button>
 <ul id="{{ $id }}" class="section-submenu">
+  {{- with .overview }}
+  <li><a href="{{ .RelPermalink }}">{{ with $.overviewIcon }}{{ with resources.Get (printf "icons/lucide/%s.svg" .) }}<span class="submenu-icon" aria-hidden="true">{{ .Content | safeHTML }}</span>{{ end }}{{ end }}{{ i18n "menuOverview" | default "Overview" }}</a></li>
+  {{- end }}
   {{- range .pages }}
   {{- $children := slice }}
   {{- if and .IsSection .Params.showPages }}{{ $children = .Pages.ByWeight }}{{ end }}
@@ -12,15 +15,18 @@
   {{- $title := .LinkTitle }}
   {{- $childID := printf "%s-%s" $id (md5 .Path) }}
   <li>
-    {{- if $url }}<a href="{{ $url }}">
+    {{- if $children }}
+      {{- $overview := false }}
+      {{- if $url }}{{ $overview = . }}{{ end }}
+      {{- partial "menu-children.html" (dict "pages" $children "title" $title "label" $title "overview" $overview "overviewIcon" .Params.overviewIcon "id" $childID) }}
+    {{- else if $url }}<a href="{{ $url }}">
       {{- with .Params.linkIcon }}
         {{- with resources.Get (printf "icons/lucide/%s.svg" .) }}<span class="submenu-icon" aria-hidden="true">{{ .Content | safeHTML }}</span>{{ end }}
       {{- else }}
         {{- with .Params.emoji }}<span class="submenu-icon" aria-hidden="true">{{ . }}</span>{{ end }}
       {{- end }}
       {{- .LinkTitle -}}
-    </a>{{ else if not $children }}<span>{{ .LinkTitle }}</span>{{ end }}
-    {{- with $children }}{{ partial "menu-children.html" (dict "pages" . "title" $title "label" (cond $url "" $title) "id" $childID) }}{{ end }}
+    </a>{{ else }}<span>{{ .LinkTitle }}</span>{{ end }}
   </li>
   {{- end }}
 </ul>

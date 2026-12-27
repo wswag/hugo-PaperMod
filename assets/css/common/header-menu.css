@@ -31,21 +31,25 @@
     overflow: visible;
 }
 
-.header-nav.menu-collapsed {
+.menu-collapsed {
     position: relative;
     flex-wrap: nowrap;
     align-items: center;
 }
 
-.menu-collapsed .menu-toggle:not([hidden]) {
+.menu-collapsed .menu-toggle:not([hidden]),
+.submenu-toggle {
     display: flex;
     align-items: center;
     justify-content: center;
+}
+
+.menu-collapsed .menu-toggle:not([hidden]) {
     flex: none;
     cursor: pointer;
 }
 
-.header-nav.menu-collapsed .menu {
+.menu-collapsed .menu {
     position: absolute;
     top: 100%;
     right: 0;
@@ -56,9 +60,22 @@
     line-height: 1.5;
     white-space: normal;
     background: var(--theme);
+    gap: 0.25rem;
+    padding: 0.75rem 1.5rem;
+    border-bottom: 1px solid var(--border);
+    box-shadow: 0 4px 6px -1px rgb(0 0 0 / 10%), 0 2px 4px -2px rgb(0 0 0 / 10%);
 }
 
-.header-nav.menu-collapsed .menu:not(.menu-open) {
+.menu-collapsed .menu a,
+.menu-collapsed .menu > li > .submenu-toggle--labelled {
+    padding: 0.5rem 0.75rem;
+}
+
+.menu-collapsed .menu > li > .submenu-toggle {
+    padding-right: 0.75rem;
+}
+
+.menu-collapsed .menu:not(.menu-open) {
     display: none;
 }
 
@@ -76,10 +93,14 @@
     justify-content: space-between;
 }
 
-.header-nav.menu-collapsed .section-submenu {
+.menu-collapsed .section-submenu {
     position: static;
     width: 100%;
     max-width: none;
+    border: 0;
+    border-radius: 0;
+    padding: 0 0 0 1rem;
+    box-shadow: none;
 }
 
 .menu:has(.submenu-toggle) {
@@ -94,11 +115,12 @@
 }
 
 .submenu-toggle {
-    display: flex;
-    align-items: center;
-    justify-content: center;
     line-height: normal;
     cursor: pointer;
+    border: 0;
+    color: inherit;
+    font: inherit;
+    background: transparent;
 }
 
 .submenu-toggle--labelled {
@@ -143,13 +165,15 @@
     left: auto;
 }
 
-.section-submenu li > a {
+.section-submenu li > a,
+.section-submenu li > .submenu-toggle {
     flex: 1;
 }
 
-.header-nav .section-submenu a {
+.header-nav .section-submenu :is(a, .submenu-toggle) {
     display: flex;
     align-items: center;
+    justify-content: flex-start;
 }
 
 .submenu-icon {

@@ -100,8 +100,12 @@
             {{- $children := slice }}
             {{- if and site.Params.headerMenu.enabled .Params.showPages $section $section.IsSection }}{{ $children = $section.Pages.ByWeight }}{{ end }}
             {{- $linkable := or (not $section) $section.RelPermalink }}
+            {{- $overview := false }}
+            {{- if and $children $linkable }}{{ $overview = $section }}{{ end }}
             <li{{ with .Params.class }} class="{{ . }}"{{ end }}>
-                {{- if $linkable }}
+                {{- if $children }}
+                  {{- partial "menu-children.html" (dict "pages" $children "title" $entryName "label" $entryName "overview" $overview "overviewIcon" .Params.overviewIcon "id" (printf "menu-%s" (md5 $section.Path))) }}
+                {{- else if $linkable }}
                 <a href="{{ .URL | relLangURL }}" title="{{ .Title | default .Name }} {{- cond $is_search (" (Alt + /)" | safeHTMLAttr) ("" | safeHTMLAttr ) }}"
                 {{- cond $is_search (" accesskey=/" | safeHTMLAttr) ("" | safeHTMLAttr ) }}>
                     <span {{- if eq $menu_item_url $page_url }} class="active" {{- end }}>
@@ -118,11 +122,8 @@
                     </svg>
                     {{- end }}
                 </a>
-                {{- else if not $children }}
+                {{- else }}
                 <span>{{ .Name }}</span>
-                {{- end }}
-                {{- with $children }}
-                  {{- partial "menu-children.html" (dict "pages" . "title" $entryName "label" (cond $linkable "" $entryName) "id" (printf "menu-%s" (md5 $section.Path))) }}
                 {{- end }}
             </li>
             {{- end }}
