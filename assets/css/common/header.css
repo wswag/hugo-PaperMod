@@ -46,14 +46,6 @@
     transform: translateY(var(--label-overflow));
 }
 
-@media (max-width: 600px) {
-    .logo a.label-overflow img {
-        max-width: 42vw;
-        height: auto;
-        max-height: var(--header-height);
-    }
-}
-
 .label-icon-dark,
 [data-theme="dark"] .label-icon-light {
     display: none;

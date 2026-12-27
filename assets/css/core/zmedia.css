@@ -9,9 +9,21 @@
         transform: scale(0.85);
     }
 
+    /* header */
+    .logo a.label-overflow img {
+        max-width: 42vw;
+        height: auto;
+        max-height: var(--header-height);
+    }
+
     /* post-entry */
     .first-entry {
         min-height: 260px;
+    }
+
+    .post-inline-cover {
+        width: 10rem;
+        margin-right: 1.5rem;
     }
 
     /* archive */

@@ -229,10 +229,3 @@ h1>a>svg {
 .post-content--inline-cover h2 {
     clear: left;
 }
-
-@media (min-width: 640px) {
-    .post-inline-cover {
-        width: 10rem;
-        margin-right: 1.5rem;
-    }
-}
